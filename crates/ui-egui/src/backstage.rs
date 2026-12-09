@@ -293,7 +293,8 @@ fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_dis
 
 /// The side menu's foot: the community link (unless the user turned it off) above About.
 fn footer_links(ui: &mut Ui, show_discord: bool, choice: &MenuChoice) {
-    if show_discord
+    // WordAI: no community link (What's New is in the title bar)
+    if false && show_discord
         && clicked(
             &Button::new(label("Discord community"))
                 .id_salt("backstage-discord")
