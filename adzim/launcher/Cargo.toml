@@ -1,0 +1,20 @@
+# WordAI's Windows launcher ("WordAI.exe"): app-launcher.zsh's job on Windows. Std only, its own workspace. Copied from
+# vektorkraf-adzim/adzim/launcher and adapted: WordCraft needs no control port (wordcraft-cli mcp finds the window by
+# the connection file in its settings folder).
+#   cargo build --release --manifest-path adzim/launcher/Cargo.toml --target x86_64-pc-windows-msvc
+[package]
+name = "wordai-launcher"
+version = "1.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[[bin]]
+name = "wordai-launcher"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "s"
+strip = true
+
+[workspace]
