@@ -59,12 +59,21 @@ pub fn read_agent_settings(dir: &Path) -> AgentSettings {
 /// The suite's `AI-MCP` flag (`ArtCraft/flags.toml` or `CRAFT_FLAGS`): without it the launcher's
 /// switch means nothing and `mcp` is headless, as before the switch.
 pub fn mcp_flag() -> bool {
-    agents::mcp_flag()
+    wordai_agent() || agents::mcp_flag()
+}
+
+/// WordAI: the brain of the app's Agent panel (its launcher sets `ADZIM_DIR`, which the brain and this CLI inherit)
+/// works in the open window: the panel is the person's consent, not ArtCraft Launcher's switch.
+fn wordai_agent() -> bool {
+    std::env::var_os("ADZIM_DIR").is_some()
 }
 
 /// Whether the person lets agents use the open window now: the suite's `AI-MCP` flag and the
 /// launcher's switch. WordCraft had no consent of its own before the switch.
 pub fn agents_allowed_now() -> bool {
+    if wordai_agent() {
+        return true;
+    }
     agents::agents_allowed(agents::mcp_flag(), agents::launcher_allows(LAUNCHER_APP_ID), false)
 }
 

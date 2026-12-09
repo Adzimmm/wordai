@@ -80,6 +80,10 @@ pub mod theme;
 mod undo_marks;
 pub mod updates_ui;
 pub mod widgets;
+/// WordAI: the title bar's What's New button and window.
+pub mod whats_new;
+/// WordAI: drawn over every document window, last in its pass: the app's Agent panel (`apps/wordcraft`).
+pub static WINDOW_OVERLAY: std::sync::OnceLock<fn(&egui::Context)> = std::sync::OnceLock::new();
 pub mod window_geometry;
 mod window_ui;
 mod windows;

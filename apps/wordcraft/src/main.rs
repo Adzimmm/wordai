@@ -12,6 +12,8 @@
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+/// WordAI: the Agent panel (AdzimKraf fork-only).
+mod adzim_panel;
 #[cfg(target_os = "linux")]
 mod appimage_env;
 #[cfg(test)]
@@ -82,7 +84,19 @@ impl App {
         if let Some(menu) = &mut self.native_menu {
             menu.poll(ctx);
         }
-        embed::before_input(ctx, |out| self.app.frame_input(out));
+        embed::before_input(ctx, |mut out| {
+            // WordAI: keys typed into the Agent chat run no shortcut (Undo of the document, ...)
+            if adzim_panel::typing() {
+                use craft::ui::runtime::commands::FireSource;
+                let keys = |f: &craft::ui::runtime::commands::Fired| {
+                    f.source == FireSource::Key
+                        || (f.source == FireSource::Menu && matches!(f.command.id.as_str(), "edit.undo" | "edit.redo" | "edit.clear" | "edit.delete"))
+                };
+                out.fired.retain(|f| !keys(f));
+                out.dimmed.retain(|f| !keys(f));
+            }
+            self.app.frame_input(out)
+        });
     }
 
     /// One frame's logic: what the OS asked, the app, its file dialogs, then the root window's close
@@ -176,6 +190,8 @@ impl eframe::App for App {
     /// Hands the app what the runtime gathered since the last frame (fired commands) and the
     /// runtime the input the app gives back, before any pass of the frame runs.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        // WordAI: files dropped on the Agent panel are its references, not documents to open
+        adzim_panel::take_drop(raw);
         // Once per frame, before any pass; the files stay in `raw` for the runtime's own reading.
         let files = dropped_files(raw);
         if !files.is_empty() {
@@ -274,6 +290,10 @@ impl eframe::ViewportHooks for ChildWindows {
     }
 
     fn raw_input(&self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+        // WordAI: files dropped on the Agent panel are its references, not documents to open
+        if raw.viewport_id != egui::ViewportId::ROOT {
+            adzim_panel::take_drop(raw);
+        }
         if raw.viewport_id != egui::ViewportId::ROOT && !raw.dropped_files.is_empty() {
             self.drops.dropped(dropped_files(raw));
             raw.dropped_files.clear();
@@ -644,6 +664,8 @@ fn main() -> eframe::Result {
         std::process::exit(code);
     }
     let Some(arguments) = prepare_launch() else { return Ok(()) };
+    // WordAI: the Agent panel over every document window
+    let _ = wordcraft_ui_egui::WINDOW_OVERLAY.set(|ctx| adzim_panel::show(ctx, "WordAI"));
     // Windows: the update helper is a copy of this program started with `--finish-update`.
     // A Nightly never updates itself: the Launcher owns its updates.
     #[cfg(windows)]
@@ -950,11 +972,10 @@ fn main() -> eframe::Result {
             // The Launcher installs Nightly; Help › Check for Updates says so instead.
             app.use_launcher_updates();
         } else {
-            app.set_startup_update_check(true);
-            // After the preferences, so the reason it gives is in the interface language.
-            if updates_unsafe {
-                app.disable_self_update();
-            }
+            // WordAI: never takes WordCraft releases (they would replace this fork); adzim/update.sh brings
+            // WordCraft's changes in and rebuilds it.
+            let _ = updates_unsafe;
+            app.set_startup_update_check(false);
         }
         // Language packs from the suite's font store; an Install click is the person's own.
         // Nightly keeps its own store in the profile, so a pack installed there is not a
@@ -1011,10 +1032,15 @@ fn main() -> eframe::Result {
                 }
                 None => craft::automation::agents::AgentLink::new(settings_dir, format!("WordCraft {}", env!("CARGO_PKG_VERSION"))),
             };
-            let switch = craft::automation::agents::AgentSwitch::watch(wordcraft_ui_egui::agents::LAUNCHER_APP_ID, {
-                let ctx = ctx.clone();
-                move || ctx.request_repaint()
-            });
+            // WordAI: the Agent panel is the person's consent (its launcher sets ADZIM_DIR), not ArtCraft Launcher's switch
+            let switch = if std::env::var_os("ADZIM_DIR").is_some() {
+                craft::automation::agents::AgentSwitch::fixed(true, true)
+            } else {
+                craft::automation::agents::AgentSwitch::watch(wordcraft_ui_egui::agents::LAUNCHER_APP_ID, {
+                    let ctx = ctx.clone();
+                    move || ctx.request_repaint()
+                })
+            };
             app = app.with_agents(wordcraft_ui_egui::agents::Agents::new(link, switch));
         }
         // Nothing to open (no files, no sample, no control channel driving the editor): start

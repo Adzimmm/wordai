@@ -491,6 +491,11 @@ impl WordApp {
             // Typing and formatting land here, after `logic` has reported.
             self.report_dirty();
         }
+        // WordAI: What's New, then the Agent panel, over the window
+        crate::whats_new::window(&ctx);
+        if let Some(overlay) = crate::WINDOW_OVERLAY.get() {
+            overlay(&ctx);
+        }
         // The synthetic step this frame took is done even when drawing ended early.
         self.control_ui(&ctx);
     }
