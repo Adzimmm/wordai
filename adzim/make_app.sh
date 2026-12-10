@@ -27,7 +27,7 @@ cp adzim/brand/WordAI.icns "$APP/Contents/Resources/$NAME.icns"
 for f in README.md LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md; do [[ -f $f ]] && cp $f "$APP/Contents/Resources/"; done
 BUILD_JSON="{\"version\": \"$VERSION\", \"commit\": \"$SHA\", \"branch\": \"$(git rev-parse --abbrev-ref HEAD)\", \"repo\": \"$ROOT\", \"built\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\""
 print -r -- "$BUILD_JSON}" > "$APP/Contents/Resources/adzim-build.json"
-print -r -- "$BUILD_JSON, \"client\": false, \"app_name\": \"$NAME\", \"engine\": \"wordai-engine\"}" > "$APP/Contents/Resources/adzim/build.json"
+print -r -- "$BUILD_JSON, \"app_name\": \"$NAME\", \"engine\": \"wordai-engine\"}" > "$APP/Contents/Resources/adzim/build.json"
 python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$APP/Contents/Resources/adzim/build.json"
 # What's New (the title bar's button): this branch's own commits, newest first, without the merges of upstream
 git log --first-parent --no-merges -40 --date=short --format='%ad%x09%s' | python3 -c '
