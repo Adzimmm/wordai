@@ -11,6 +11,8 @@ description = "WordCraft desktop app"
 workspace = true
 
 [dependencies]
+# the Agent panel, shared with the other apps (adzim-agent, beside this repo)
+adzim-agent = { path = "../../../adzim-agent" }
 wordcraft-doc = { workspace = true }
 wordcraft-engine = { workspace = true }
 wordcraft-proof = { workspace = true }

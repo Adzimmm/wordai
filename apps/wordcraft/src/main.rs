@@ -13,7 +13,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 /// WordAI: the Agent panel (AdzimKraf fork-only).
-mod adzim_panel;
+use adzim_agent as adzim_panel;
 #[cfg(target_os = "linux")]
 mod appimage_env;
 #[cfg(test)]
