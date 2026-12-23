@@ -22,7 +22,7 @@ cp target/release/wordcraft "$APP/Contents/MacOS/wordai-engine"
 cp adzim/app-launcher.zsh "$APP/Contents/MacOS/$NAME"
 chmod 755 "$APP/Contents/MacOS/$NAME"
 cp target/release/wordcraft-cli "$APP/Contents/MacOS/wordcraft-cli"
-cp ../adzim-agent/brain/{kraf_otak.py,agent_jobs.py} adzim/WORDAI.md "$APP/Contents/Resources/adzim/"   # the brain is shared (adzim-agent, beside this repo)
+cp ../adzim-agent/brain/{kraf_otak.py,agent_jobs.py,agent_login.py,agent_pictures.py} adzim/WORDAI.md "$APP/Contents/Resources/adzim/"   # the brain is shared (adzim-agent, beside this repo)
 cp adzim/brand/WordAI.icns "$APP/Contents/Resources/$NAME.icns"
 for f in README.md LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md; do [[ -f $f ]] && cp $f "$APP/Contents/Resources/"; done
 BUILD_JSON="{\"version\": \"$VERSION\", \"commit\": \"$SHA\", \"branch\": \"$(git rev-parse --abbrev-ref HEAD)\", \"repo\": \"$ROOT\", \"built\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\""
